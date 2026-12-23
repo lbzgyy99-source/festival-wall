@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>节日祝福墙</title>
+<style>
+:root{
+  --bg:#2a0d10; --bg2:#3d1116; --card:rgba(255,248,238,.055);
+  --line:rgba(201,162,90,.32); --gold:#c9a25a; --gold2:#e6c98a;
+  --text:#f5ead9; --muted:rgba(245,234,217,.62); --accent:#a83232;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--text);
+  background:radial-gradient(120% 60% at 50% -10%,var(--bg2),var(--bg) 60%);min-height:100vh;transition:background .5s}
+.wrap{max-width:430px;margin:0 auto;padding:20px 18px 48px;position:relative}
+.lanterns{display:flex;justify-content:space-between;padding:0 6px;margin-bottom:6px}
+.lantern{width:26px;height:32px;border:1px solid var(--line);border-radius:46% 46% 46% 46%/52% 52% 52% 52%;
+  display:flex;align-items:center;justify-content:center;color:var(--gold2);font-size:12px;position:relative;
+  background:radial-gradient(circle at 50% 40%,rgba(168,50,50,.55),rgba(120,25,30,.25));animation:sway 4.5s ease-in-out infinite;transform-origin:top center}
+.lantern::before{content:"";position:absolute;top:-14px;left:50%;width:1px;height:14px;background:var(--line)}
+.lantern:last-child{animation-delay:-2.2s}
+@keyframes sway{0%,100%{transform:rotate(2.4deg)}50%{transform:rotate(-2.4deg)}}
+.eyebrow{color:var(--gold);letter-spacing:.35em;font-size:12px;margin:14px 0 8px}
+h1{font-size:30px;line-height:1.35;margin:0 0 8px;font-weight:600}
+.sub{color:var(--muted);font-size:14px;line-height:1.7;margin:0 0 18px}
+.banner{border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:13px;color:var(--gold2);
+  background:rgba(201,162,90,.08);margin-bottom:16px;line-height:1.6;display:none}
+.themes{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:14px;scrollbar-width:none}
+.themes::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1px solid var(--line);background:transparent;color:var(--muted);
+  padding:7px 14px;border-radius:999px;font-size:14px;cursor:pointer}
+.chip.on{color:#2a0d10;background:var(--gold);border-color:var(--gold);font-weight:600}
+.card{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:16px;margin-bottom:14px}
+.card h2{font-size:16px;margin:0 0 12px;font-weight:600}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 6px}
+input,textarea,select{width:100%;background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:10px;
+  color:var(--text);padding:11px 12px;font-size:15px;outline:none;font-family:inherit}
+input:focus,textarea:focus{border-color:var(--gold)}
+textarea{resize:vertical;min-height:76px}
+.btn{display:block;width:100%;margin-top:14px;padding:13px;border:none;border-radius:12px;cursor:pointer;
+  background:linear-gradient(180deg,#b13a3a,#8e2626);color:#fbeedd;font-size:16px;font-weight:600;letter-spacing:.1em}
+.btn:active{opacity:.85}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--gold2)}
+.walls{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+.walls::-webkit-scrollbar{display:none}
+.wall{flex:0 0 150px;border:1px solid var(--line);border-radius:14px;padding:13px;cursor:pointer;background:var(--card)}
+.wall.on{border-color:var(--gold);background:rgba(201,162,90,.1)}
+.wall .t{font-size:15px;font-weight:600;margin-bottom:4px}
+.wall .m{font-size:12px;color:var(--muted);line-height:1.6}
+.count{text-align:left;color:var(--gold2);font-size:14px;margin:2px 0 14px;letter-spacing:.05em}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:6px}
+.seg button{flex:1;padding:10px;background:transparent;border:none;color:var(--muted);font-size:14px;cursor:pointer}
+.seg button.on{background:rgba(201,162,90,.18);color:var(--gold2);font-weight:600}
+.msg{border-top:1px solid rgba(201,162,90,.18);padding:14px 2px}
+.msg:first-of-type{border-top:none}
+.msg .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.msg .author{font-size:14px;color:var(--gold2);font-weight:600}
+.msg .body{font-size:15px;line-height:1.75;white-space:pre-wrap;word-break:break-word}
+.msg .locked{color:var(--muted);font-size:14px;line-height:1.7}
+.like{background:none;border:1px solid var(--line);color:var(--muted);border-radius:999px;
+  padding:4px 12px;font-size:13px;cursor:pointer}
+.like.liked{color:#e88;border-color:rgba(232,136,136,.5)}
+.empty{color:var(--muted);font-size:14px;text-align:center;padding:22px 0;line-height:1.8}
+.foot{text-align:center;color:rgba(245,234,217,.4);font-size:12px;letter-spacing:.3em;margin-top:26px}
+.toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%) translateY(20px);background:#1d080a;
+  border:1px solid var(--gold);color:var(--gold2);padding:10px 20px;border-radius:999px;font-size:14px;
+  opacity:0;pointer-events:none;transition:.3s;z-index:9;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%)}
+details summary{cursor:pointer;font-size:16px;font-weight:600;list-style:none}
+details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="lanterns"><div class="lantern">福</div><div class="lantern">福</div></div>
+  <p class="eyebrow" id="eyebrow">元 旦 跨 年</p>
+  <h1 id="headline">新年快乐，<br>建一面祝福墙吧</h1>
+  <p class="sub">选个节日、定好解锁时间，朋友们的祝福会收在这里。</p>
+
+  <div class="banner" id="demoBanner">演示模式：还没配置云端存储，数据只存在这台手机/浏览器里。按 README 配置 Supabase 后，朋友打开链接就能一起留言。</div>
+
+  <div class="themes" id="themes"></div>
+
+  <div class="card">
+    <details id="createBox">
+      <summary>＋ 建一面祝福墙</summary>
+      <label>这面墙给谁 / 叫什么</label>
+      <input id="wallTitle" placeholder="比如：给小明的2027跨年墙" maxlength="40">
+      <label>节日主题</label>
+      <select id="wallTheme"></select>
+      <label>锁定祝福的解锁时间</label>
+      <input id="wallUnlock" type="datetime-local">
+      <button class="btn" id="createWallBtn">建好这面墙</button>
+    </details>
+  </div>
+
+  <div class="walls" id="walls"></div>
+
+  <div id="wallArea" style="display:none">
+    <p class="count" id="countdown"></p>
+    <div class="card">
+      <h2>贴一句祝福</h2>
+      <label>你的名字</label>
+      <input id="author" placeholder="署名" maxlength="20">
+      <label>祝福内容</label>
+      <textarea id="content" placeholder="想对 TA 说的话…" maxlength="500"></textarea>
+      <label>什么时候能看</label>
+      <div class="seg" id="visSeg">
+        <button data-vis="immediate" class="on">立即就能看</button>
+        <button data-vis="locked">节日当天解锁</button>
+      </div>
+      <button class="btn" id="postBtn">贴上墙</button>
+    </div>
+    <div class="card">
+      <h2 id="msgTitle">墙上的祝福</h2>
+      <div id="messages"></div>
+    </div>
+  </div>
+
+  <p class="foot" id="couplet">岁岁平安 · 年年有余</p>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== 配置区：把 Supabase 项目的地址和 anon key 填这里（见 README）===== */
+const CONFIG = {
+  supabaseUrl: "https://maimdfyhqqgsmincdhaa.supabase.co",   // 例如 https://xxxx.supabase.co
+  anonKey: "sb_publishable_E3iMOF3Fr1Uo1Rw8_09dMg_0lBA4NAn"        // Supabase 项目的 anon public key（不是 service_role！）
+};
+/* ===================================================================== */
+
+const THEMES = {
+  newyear:  {name:"元旦跨年", eyebrow:"元 旦 跨 年", greet:"新年快乐", couplet:"岁岁平安 · 年年有余", bg:"#2a0d10", bg2:"#45131a"},
+  spring:   {name:"春节",     eyebrow:"春 节",       greet:"新春大吉", couplet:"春满人间 · 福满堂",   bg:"#30090c", bg2:"#571016"},
+  lantern:  {name:"元宵",     eyebrow:"元 宵 佳 节", greet:"灯火团圆", couplet:"月圆人圆 · 事事圆",   bg:"#2b0e12", bg2:"#4a1620"},
+  midautumn:{name:"中秋",     eyebrow:"中 秋",       greet:"月圆人团圆", couplet:"但愿人长久 · 千里共婵娟", bg:"#1c1020", bg2:"#33203a"},
+  birthday: {name:"生日",     eyebrow:"生 日",       greet:"生日快乐", couplet:"岁岁欢愉 · 年年胜意", bg:"#2a0f16", bg2:"#471a2a"}
+};
+const $ = id => document.getElementById(id);
+const cloud = !!(CONFIG.supabaseUrl && CONFIG.anonKey);
+let walls = [], messages = [], currentWallId = null, visibility = "immediate", previewTheme = "newyear";
+const liked = new Set(JSON.parse(localStorage.getItem("fw_liked") || "[]"));
+
+function toast(t){ const el=$("toast"); el.textContent=t; el.classList.add("show");
+  clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove("show"),2200); }
+function esc(s){ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function uid(){ return (crypto.randomUUID ? crypto.randomUUID() : "id-"+Date.now()+"-"+Math.random().toString(16).slice(2)); }
+
+/* ---------- 数据层：Supabase REST / localStorage ---------- */
+async function api(path, opts={}){
+  const r = await fetch(CONFIG.supabaseUrl + "/rest/v1/" + path, {
+    ...opts,
+    headers:{ "apikey":CONFIG.anonKey, "Authorization":"Bearer "+CONFIG.anonKey,
+      "Content-Type":"application/json", "Prefer":"return=representation", ...(opts.headers||{}) }
+  });
+  if(!r.ok) throw new Error("云端请求失败 " + r.status);
+  const t = await r.text(); return t ? JSON.parse(t) : null;
+}
+const local = {
+  load(){ try{ return JSON.parse(localStorage.getItem("fw_data")) || {walls:[],messages:[]}; }
+          catch(e){ return {walls:[],messages:[]}; } },
+  save(d){ localStorage.setItem("fw_data", JSON.stringify(d)); }
+};
+async function loadAll(){
+  if(cloud){
+    walls = await api("walls?select=*&order=created_at.desc");
+  }else{
+    const d = local.load(); walls = d.walls;
+    if(!walls.length){
+      const w = {id:uid(), title:"示例墙 · 2027跨年", theme:"newyear",
+        unlock_at:new Date(new Date().getFullYear()+1,0,1).toISOString(), created_at:new Date().toISOString()};
+      d.walls=[w]; d.messages=[{id:uid(),wall_id:w.id,author:"Muse",content:"新年快乐！这是一条示例祝福，建你自己的墙试试。",visibility:"immediate",likes:0,created_at:new Date().toISOString()}];
+      local.save(d); walls=d.walls;
+    }
+  }
+  if(!currentWallId && walls.length) currentWallId = walls[0].id;
+  await loadMessages(); render();
+}
+async function loadMessages(){
+  if(!currentWallId){ messages=[]; return; }
+  if(cloud){
+    messages = await api("messages?select=*&wall_id=eq."+currentWallId+"&order=created_at.desc");
+  }else{
+    messages = local.load().messages.filter(m=>m.wall_id===currentWallId)
+      .sort((a,b)=>b.created_at.localeCompare(a.created_at));
+  }
+}
+async function createWall(w){
+  if(cloud){ const [row]=await api("walls",{method:"POST",body:JSON.stringify(w)}); return row; }
+  const d=local.load(); const row={...w,id:uid(),created_at:new Date().toISOString()};
+  d.walls.unshift(row); local.save(d); return row;
+}
+async function postMessage(m){
+  if(cloud){ const [row]=await api("messages",{method:"POST",body:JSON.stringify(m)}); return row; }
+  const d=local.load(); const row={...m,id:uid(),likes:0,created_at:new Date().toISOString()};
+  d.messages.unshift(row); local.save(d); return row;
+}
+async function likeMessage(m){
+  const next = (m.likes||0)+1;
+  if(cloud){ await api("messages?id=eq."+m.id,{method:"PATCH",body:JSON.stringify({likes:next})}); }
+  else{ const d=local.load(); const t=d.messages.find(x=>x.id===m.id); if(t)t.likes=next; local.save(d); }
+  m.likes=next;
+}
+
+/* ---------- 渲染 ---------- */
+function applyTheme(key){
+  const t=THEMES[key]||THEMES.newyear; previewTheme=key;
+  document.documentElement.style.setProperty("--bg",t.bg);
+  document.documentElement.style.setProperty("--bg2",t.bg2);
+  $("eyebrow").textContent=t.eyebrow;
+  $("headline").innerHTML=esc(t.greet)+"，<br>建一面祝福墙吧";
+  $("couplet").textContent=t.couplet;
+  document.querySelectorAll("#themes .chip").forEach(c=>c.classList.toggle("on",c.dataset.k===key));
+  $("wallTheme").value=key;
+}
+function currentWall(){ return walls.find(w=>w.id===currentWallId); }
+function fmtUnlock(iso){
+  const d=new Date(iso); if(isNaN(d)) return "";
+  return (d.getMonth()+1)+"月"+d.getDate()+"日 "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+}
+function countdownText(w){
+  const diff=new Date(w.unlock_at)-Date.now();
+  if(diff<=0) return "已解锁，锁定的祝福都能看了";
+  const d=Math.floor(diff/864e5), h=Math.floor(diff/36e5)%24, m=Math.floor(diff/6e4)%60;
+  return "距离解锁还有 "+(d?d+"天 ":"")+h+"小时 "+m+"分钟（"+fmtUnlock(w.unlock_at)+"）";
+}
+function render(){
+  $("demoBanner").style.display = cloud ? "none" : "block";
+  $("walls").innerHTML = walls.map(w=>
+    `<div class="wall ${w.id===currentWallId?'on':''}" data-id="${w.id}">
+       <div class="t">${esc(w.title)}</div>
+       <div class="m">${esc((THEMES[w.theme]||{}).name||"")}<br>${fmtUnlock(w.unlock_at)} 解锁</div>
+     </div>`).join("") || `<div class="empty">还没有墙，点上面建一面吧</div>`;
+  document.querySelectorAll(".wall").forEach(el=>el.onclick=async()=>{
+    currentWallId=el.dataset.id; const w=currentWall();
+    if(w) applyTheme(w.theme);
+    await loadMessages(); render();
+  });
+  const w=currentWall();
+  $("wallArea").style.display = w ? "block" : "none";
+  if(!w) return;
+  $("countdown").textContent = countdownText(w);
+  $("msgTitle").textContent = "墙上的祝福（"+messages.length+"）";
+  const unlocked = Date.now() >= new Date(w.unlock_at).getTime();
+  $("messages").innerHTML = messages.length ? messages.map(m=>{
+    const hidden = m.visibility==="locked" && !unlocked;
+    return `<div class="msg">
+      <div class="head"><span class="author">${esc(m.author)}</span>
+        <button class="like ${liked.has(m.id)?'liked':''}" data-id="${m.id}">♥ ${m.likes||0}</button></div>
+      ${hidden
+        ? `<div class="locked">这句祝福锁定中，${fmtUnlock(w.unlock_at)} 解锁后就能看。</div>`
+        : `<div class="body">${esc(m.content)}</div>`}
+    </div>`;
+  }).join("") : `<div class="empty">墙上还空着，贴第一句祝福吧</div>`;
+  document.querySelectorAll(".like").forEach(b=>b.onclick=async()=>{
+    const m=messages.find(x=>x.id===b.dataset.id); if(!m) return;
+    if(liked.has(m.id)){ toast("已经点过啦"); return; }
+    liked.add(m.id); localStorage.setItem("fw_liked",JSON.stringify([...liked]));
+    try{ await likeMessage(m); render(); }catch(e){ toast(e.message); }
+  });
+}
+
+/* ---------- 交互 ---------- */
+$("themes").innerHTML = Object.entries(THEMES).map(([k,t])=>
+  `<button class="chip" data-k="${k}">${t.name}</button>`).join("");
+$("wallTheme").innerHTML = Object.entries(THEMES).map(([k,t])=>
+  `<option value="${k}">${t.name}</option>`).join("");
+document.querySelectorAll("#themes .chip").forEach(c=>c.onclick=()=>applyTheme(c.dataset.k));
+$("wallTheme").onchange=e=>applyTheme(e.target.value);
+document.querySelectorAll("#visSeg button").forEach(b=>b.onclick=()=>{
+  visibility=b.dataset.vis;
+  document.querySelectorAll("#visSeg button").forEach(x=>x.classList.toggle("on",x===b));
+});
+(function initUnlock(){
+  const d=new Date(new Date().getFullYear()+1,0,1,0,0);
+  const p=n=>String(n).padStart(2,"0");
+  $("wallUnlock").value=d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"T00:00";
+})();
+$("createWallBtn").onclick=async()=>{
+  const title=$("wallTitle").value.trim();
+  if(!title){ toast("先给墙起个名字"); return; }
+  const unlock=$("wallUnlock").value;
+  if(!unlock){ toast("选一下解锁时间"); return; }
+  try{
+    const row=await createWall({title, theme:$("wallTheme").value,
+      unlock_at:new Date(unlock).toISOString()});
+    walls.unshift(row); currentWallId=row.id; applyTheme(row.theme);
+    $("wallTitle").value=""; $("createBox").open=false;
+    await loadMessages(); render(); toast("墙建好了，分享链接给朋友留言吧");
+  }catch(e){ toast(e.message); }
+};
+$("postBtn").onclick=async()=>{
+  const author=$("author").value.trim(), content=$("content").value.trim();
+  if(!author){ toast("写一下你的名字"); return; }
+  if(!content){ toast("祝福内容还没写"); return; }
+  try{
+    const row=await postMessage({wall_id:currentWallId,author,content,visibility});
+    messages.unshift(row); $("content").value=""; render();
+    toast(visibility==="locked" ? "贴上啦，节日当天解锁" : "贴上啦");
+  }catch(e){ toast(e.message); }
+};
+applyTheme("newyear");
+loadAll().catch(e=>{ toast(e.message); render(); });
+setInterval(()=>{ const w=currentWall(); if(w) $("countdown").textContent=countdownText(w); },60000);
+</script>
+</body>
+</html>
